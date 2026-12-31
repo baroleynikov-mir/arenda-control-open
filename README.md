@@ -1,12 +1,33 @@
 # Arenda Control Open
 
-Offline rent and utility tools for small property owners. Split shared meter readings, manage leases with effective dates, record partial payments and restore previous versions. Russian interface, MIT license, no account or server required.
+[![Open checks](https://github.com/baroleynikov-mir/arenda-control-open/actions/workflows/test.yml/badge.svg)](https://github.com/baroleynikov-mir/arenda-control-open/actions/workflows/test.yml)
+[MIT](LICENSE) · [Changes](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-[Download ZIP](https://github.com/baroleynikov-mir/arenda-control-open/archive/refs/heads/main.zip) · [Portfolio source](owner.html) · [Reconciliation engine](month.cjs)
+**[Try the demo in English](https://baroleynikov-mir.github.io/arenda-control-open/?lang=en) · [Открыть демо на русском](https://baroleynikov-mir.github.io/arenda-control-open/?lang=ru)**
+
+A small landlord receives a payment, but the ledger still shows a debt. Arenda compares payment IDs, balances and meter readings to show where the records disagree. Explore six months of fictional rent in your browser. No sign-in or bank credentials.
+
+<p><img src="desktop.png" alt="June dashboard with 129,000 RUB received out of 147,000" width="72%"> <img src="mobile.png" alt="Russian phone layout with four rental units" width="22%"></p>
+
+## Try it in a minute
+
+1. Select **June**. Four units owe 147,000 ₽ in total. The payments add up to 129,000 ₽. Expand the unit rows to find the remaining 18,000 ₽.
+2. Select **Check month**. A copy of the demo records contains a duplicate payment, an incorrect outstanding balance and a missing reading. **Fix example and recheck** runs the same engine on corrected inputs.
+3. Switch to **Calculator** to split electricity, water and gas between two units. Print a statement or save it as PDF. In **My portfolio**, create a fictional lease and record a partial payment.
+
+The dashboard is a simulation. It never writes to the portfolio. The portfolio stores versions in IndexedDB and offers JSON export and restore. Files are unencrypted. Use fictional data on the public site. No live bank feeds, cloud sync, automatic portfolio audit or currency conversion. Amounts use RUB.
+
+**[Download ZIP](https://github.com/baroleynikov-mir/arenda-control-open/archive/refs/heads/main.zip)** and extract the whole folder. Open `index.html` for the demo. For consistent storage across languages, serve the folder on a stable local origin as described in [Contributing](CONTRIBUTING.md).
+
+## Help test the first release
+
+Can you find the two unpaid balances without opening the calculator? [Tell us where you got stuck](https://github.com/baroleynikov-mir/arenda-control-open/issues/new?title=Demo+feedback&body=Device%20and%20language%3A%0ATask%3A%0AExpected%3A%0AObserved%3A%0AFictional%20data%20only.). English and Russian are welcome. All issues are public. Use invented examples only.
+
+Попробуйте найти две недоплаты за июнь и проверить месяц. [Напишите, где возникли сложности](https://github.com/baroleynikov-mir/arenda-control-open/issues/new?title=Demo+RU&body=Устройство%3A%0AЗадача%3A%0AОжидалось%3A%0AПолучилось%3A). Отзывы публичны. Не прикладывайте документы и данные арендаторов.
 
 ## Начало работы
 
-Скачайте ZIP и распакуйте всю папку. Откройте **index.html** в браузере для разового расчёта или **owner.html** для работы с договорами. Установка Node.js нужна только для разработки.
+Скачайте ZIP и распакуйте всю папку. Откройте **index.html** для демо, **calc.html** для разового расчёта или **owner.html** для работы с договорами. Установка Node.js нужна только для разработки.
 
 | Задача | Как это работает |
 |---|---|
@@ -35,7 +56,7 @@ Offline rent and utility tools for small property owners. Split shared meter rea
 
 ## Development
 
-Use Node.js 24 and run the following from the repository root.
+Use Node.js 24, Python 3 and run the following from the repository root.
 
 | Command | Scope |
 |---|---|

@@ -1,11 +1,21 @@
 {
-  "name":"arenda-control-open",
-  "private":true,
-  "license":"MIT",
-  "scripts":{
-    "test":"node test.cjs && node portfolio.cjs && node boundaries.cjs && node audit-test.cjs && node properties.cjs",
-    "browser":"playwright test",
-    "mutation":"stryker run"
+  "name": "arenda-control-open",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "python3 build.py --check && node test.cjs && node portfolio.cjs && node boundaries.cjs && node audit-test.cjs && node properties.cjs",
+    "browser": "playwright test",
+    "mutation": "stryker run",
+    "security": "npm audit --audit-level=moderate",
+    "posttest": "node -e \"if(process.env.GITHUB_ACTIONS==='true')require('node:child_process').execSync('npm run security',{stdio:'inherit'})\""
   },
-  "devDependencies":{"@playwright/test":"1.66.1","@stryker-mutator/core":"10.3.0","fast-check":"5.0.1"}
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@stryker-mutator/core": "10.3.0",
+    "fast-check": "5.0.1"
+  },
+  "overrides": {
+    "minimatch": "11.0.31"
+  },
+  "version": "0.1.0"
 }

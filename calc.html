@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аренда · Open</title>
+<style>
+*{box-sizing:border-box}body{max-width:920px;margin:auto;padding:20px;background:#f2f5f6;color:#163146;font:16px/1.5 system-ui}header,section,fieldset{border:0;border-radius:20px;padding:22px;margin:0 0 16px;min-width:0;background:white}header{background:linear-gradient(120deg,#143348,#166760);color:white}h1,h2,p{margin:0 0 8px}h1{font-size:clamp(26px,5vw,42px);line-height:1.2}h2{font-size:19px}.grid,.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px}.pair{grid-template-columns:1fr 1fr}label{display:block;font-size:14px;min-width:0}input,select,button{width:100%;font:inherit;padding:10px;border:1px solid #bdcdd2;border-radius:9px;color:inherit;background:white;margin:4px 0 8px;min-width:0}input{font-size:16px}button{background:#096457;color:white;border:0;cursor:pointer}button:disabled{opacity:.5}#summary{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}strong{font-size:25px}#error{color:#952b17}small{color:#466071}@media print{body,header,section,fieldset{background:white;color:black;padding:3px;margin:0;font-size:12px}button,small{display:none}input,select{border:0;padding:0;margin:0;font-size:13px}.grid{grid-template-columns:repeat(3,1fr)}fieldset,section{break-inside:avoid}h1{font-size:21px}}
+</style>
+<header><p><a style="color:inherit" href="index.html?lang=ru">‹ Обзор</a> · <a style="color:inherit" href="calc.en.html">EN</a></p><h1>Расчёт за месяц</h1><p>Проверка начислений по общему вводу и внутренним приборам</p><a href="owner.html" style="color:inherit;font-weight:700">Свой портфель · договоры и история платежей →</a></header>
+<form id="book"><section><div class="grid"><label>Период<input required type="month" id="month" value="2026-01"></label><label>Помещение<input required id="unit" maxlength="35" value="Демо · Блок Б"></label><label>Доля потребления<select id="side"><option value="remainder">Остаток общего ввода</option><option value="inside">Внутренние приборы</option></select></label></div>
+<div class="grid"><label>Аренда, ₽<input id="rent" inputmode="decimal" value="20000"></label><label>Оплачено за аренду, ₽<input id="paid" inputmode="decimal" value="15000"></label><label>Оплачено за ЖКУ, ₽<input id="paidU" inputmode="decimal" value="0"></label></div><small>Данные вымышлены. При закрытии страницы изменения исчезнут. Для неиспользуемого ресурса обнулите показания и тариф.</small></section>
+<div id="resources"></div></form>
+<section><h2>Расшифровка</h2><p id="error" role="alert"></p><div id="summary" aria-live="polite"></div><button id="printBtn" disabled>Распечатать или сохранить PDF</button><small>Справочный расчёт. Проверьте тарифы и условия договора.</small></section>
+<script src="calculator.js"></script>
+<script>
+const el=id=>document.getElementById(id)
+const specs=[['Электричество','кВт·ч',[800,1000,200,280,6]],['Вода','м³',[30,40,5,7,2,3,25]],['Газ','м³',[100,150,10,40,8]]]
+const field=(label,value)=>'<label>'+label+'<input inputmode="decimal" value="'+value+'"></label>'
+for(const [name,unit,values] of specs){
+  const box=document.createElement('fieldset')
+  box.innerHTML='<h2>'+name+' · '+unit+'</h2>'
+  for(let i=0;i<values.length-1;i+=2){
+    const label=i===0?'Ввод':i===2?'Внутренний №1':'Внутренний №2'
+    box.innerHTML+='<div class="pair">'+field(label+' · начало',values[i])+field(label+' · конец',values[i+1])+'</div>'
+  }
+  box.innerHTML+=field('Тариф, ₽ за '+unit,values.at(-1));el('resources').append(box)
+}
+function fmt(x,n=2){const k=10n**BigInt(n);return (x/k).toLocaleString('ru-RU')+','+String(x%k).padStart(n,'0')}
+function balance(n){return n<0n?'переплата '+fmt(-n)+' ₽':'остаток '+fmt(n)+' ₽'}
+function refresh(){
+  const out=el('summary');out.replaceChildren();el('printBtn').disabled=true;el('error').textContent=''
+  try{
+    if(!el('book').checkValidity()||!el('unit').value.trim())throw Error('Укажите месяц и помещение')
+    const rows=Array.from(document.querySelectorAll('fieldset'),(box,i)=>{
+      const a=Array.from(box.querySelectorAll('input'),input=>input.value)
+      return {name:specs[i][0],main:a.slice(0,2),meters:a.length===7?[a.slice(2,4),a.slice(4,6)]:[a.slice(2,4)],rate:a.at(-1)}
+    })
+    const b=rentStatement(rows,el('rent').value,el('paid').value,el('paidU').value,el('side').value)
+    function line(text,tag='p'){const p=document.createElement(tag);p.textContent=text;out.append(p)}
+    line(el('month').value+' · '+el('unit').value+' · '+el('side').selectedOptions[0].text)
+    b.items.forEach((v,i)=>line(v.name+' · '+fmt(v.quantity,3)+' '+specs[i][1]+' из '+fmt(v.total,3)+' · '+fmt(v.amount)+' ₽'))
+    line('Аренда '+fmt(b.fixed)+' ₽ · '+balance(b.fixedDue));line('ЖКУ '+fmt(b.utilities)+' ₽ · '+balance(b.utilityDue))
+    line('К оплате '+fmt(b.due)+' ₽','strong');if(b.credit)line('Отдельная переплата '+fmt(b.credit)+' ₽')
+    el('printBtn').disabled=false
+  }catch(e){el('error').textContent=e.message}
+}
+el('book').oninput=refresh;el('book').onsubmit=e=>e.preventDefault();el('printBtn').onclick=()=>window.print();refresh()
+</script></html>

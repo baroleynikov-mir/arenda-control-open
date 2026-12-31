@@ -52,3 +52,38 @@ test('История доступна только для чтения',async({p
     catch{return (await localPortfolio('/history')).length===0}
   })).toBe(true)
 })
+
+test('Demo: six months, three discrepancies, recheck, no writes',async({page})=>{
+  await page.goto('/index.html?lang=ru')
+  for(let i=0;i<6;i++){
+    await page.locator('[data-index="'+i+'"]').click()
+    await page.getByText('Проверить месяц',{exact:false}).click()
+    await expect(page.locator('dialog article')).toHaveCount(3)
+    await page.locator('#again').click()
+    await expect(page.getByRole('status')).toContainText('Расхождений нет')
+    await page.locator('#dismiss').click()
+  }
+  await page.getByText('EN',{exact:true}).click()
+  await page.locator('#review').click()
+  await expect(page.locator('dialog')).toContainText('Duplicate payment')
+  await page.locator('#dismiss').click()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  await page.getByText('My portfolio',{exact:false}).click()
+  await expect(page.locator('main')).toContainText('Your first property')
+})
+test('English calculation, lease and safe rendering in both languages',async({page})=>{
+  await page.goto('/calc.en.html')
+  await expect(page.locator('#summary strong')).toContainText('6,055.00')
+  await page.locator('#rent').fill('-1')
+  await expect(page.locator('#error')).toContainText('nonnegative')
+  await page.getByText('My portfolio',{exact:false}).click()
+  await page.getByText('Add lease',{exact:true}).click()
+  for(const [key,value] of Object.entries({owner:'<img src=x>',place:'Studio',tenant:'Example',rent:'1000.20'}))
+    await page.locator('[name="'+key+'"]').fill(value)
+  await page.locator('dialog .primary').click()
+  await expect(page.locator('main h1')).toHaveText('<img src=x>')
+  await expect(page.locator('main img')).toHaveCount(0)
+  await page.getByText('RU',{exact:true}).click()
+  await expect(page.locator('main')).toContainText('Внести оплату')
+  await expect(page.locator('main img')).toHaveCount(0)
+})
