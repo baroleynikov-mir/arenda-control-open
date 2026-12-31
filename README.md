@@ -1,13 +1,27 @@
 # Arenda Control Open
 
-An offline, single-month rent and shared utility calculator with a Russian interface. It runs locally in a modern browser with no server, accounts, dependencies or network requests. MIT licensed.
+Offline rent and utility tools for small property owners. Split shared meter readings, manage leases with effective dates, record partial payments and restore previous versions. Russian interface, MIT license, no account or server required.
 
-## Быстрый старт
+[Download ZIP](https://github.com/baroleynikov-mir/arenda-control-open/archive/refs/heads/main.zip) · [Portfolio source](owner.html) · [Reconciliation engine](month.cjs)
 
-1. Скачайте проект через **Code → Download ZIP** и распакуйте архив.
-2. Откройте **index.html** рядом с **calculator.js**. Устанавливать Node.js для работы приложения не нужно.
-3. Укажите месяц, помещение и одну из двух сторон расчёта. Введите аренду, две суммы оплат, показания за один и тот же период и тарифы.
-4. Сохраните расчёт через «Распечатать или сохранить PDF» до закрытия страницы. История не хранится.
+## Начало работы
+
+Скачайте ZIP и распакуйте всю папку. Откройте **index.html** в браузере для разового расчёта или **owner.html** для работы с договорами. Установка Node.js нужна только для разработки.
+
+| Задача | Как это работает |
+|---|---|
+| Вести договоры | Добавьте помещение, арендатора, срок и день оплаты. Платёж за полный месяц рассчитывается по ставке, действующей в этом месяце. |
+| Начислить ЖКУ | Один вариант на договор — без ЖКУ, фиксированная доплата, отдельный счётчик или доля счёта поставщика. |
+| Проверить остатки | Введите платежи с уникальными номерами. Переплаты остаются на своём договоре. Закрытый месяц можно открыть для исправления. |
+| Восстановить данные | В разделе «Копии» доступны последние 30 версий и перенос через JSON. Восстановление создаёт новую запись. |
+
+Портфель хранится в IndexedDB конкретного браузера. Если хранилище недоступно, записи существуют только до закрытия страницы. Регулярно скачивайте JSON и храните отдельно. Файлы не зашифрованы. Не добавляйте их в GitHub. Данные калькулятора не переносятся в портфель автоматически.
+
+В портфеле деньги и тарифы вводятся до копеек, показания до тысячных, доля до 0,01%. Неполные месяцы и замена счётчика требуют отдельного расчёта. Уменьшение показаний отклоняется. Это экспериментальная версия для проверки на вымышленных примерах.
+
+## Разовый расчёт по общему вводу
+1. Укажите месяц, помещение и одну из двух сторон расчёта. Введите аренду, две суммы оплат, показания за один и тот же период и тарифы.
+2. Сохраните расчёт через «Распечатать или сохранить PDF» до закрытия страницы. История не хранится.
 
 ## Пример на вымышленных данных
 
@@ -21,4 +35,16 @@ An offline, single-month rent and shared utility calculator with a Russian inter
 
 ## Development
 
-Run **node test.cjs** with Node.js 22 or newer. The test suite checks allocation, decimal parsing, invalid readings, credit isolation and 101 rounding splits. The reusable function rentStatement returns integer amounts in kopecks and consumption in thousandths as BigInt. See test.cjs for sample calls. Please use synthetic inputs in issues and include a regression test with calculation changes.
+Use Node.js 24 and run the following from the repository root.
+
+| Command | Scope |
+|---|---|
+| `node test.cjs` | Shared meter allocation, input checks and rounding |
+| `npm ci && npm test` | Portfolio rules, reconciliation, boundary and property tests |
+| `CASES=100000 node properties.cjs` | Extended generated scenarios |
+| `npx playwright install --with-deps chromium webkit firefox` then `npm run browser` | Mobile and desktop browser tests |
+| `npm run mutation` | Stryker mutation testing of month.cjs with a 90% threshold |
+| `node report.cjs` | Three intentional discrepancies on synthetic data |
+| `node windmill.cjs > check-month.sh` | Generate a standalone demo for a Windmill Bash worker with Node.js |
+
+The optional audit library accepts prepared monthly records. See `example()` in [month.cjs](month.cjs) for the schema. Each bank allocation has one stable ID. A split payment must be allocated before reconciliation. This module has no bank connection. Use fictional examples in issues and add a regression test with changes to calculation rules.

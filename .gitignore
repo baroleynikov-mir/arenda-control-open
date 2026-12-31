@@ -1,0 +1,13 @@
+node_modules/
+reports/
+.stryker-tmp/
+test-results/
+playwright-report/
+*.pdf
+*.xlsx
+.env*
+*.csv
+*.db
+*.json
+!package.json
+!package-lock.json

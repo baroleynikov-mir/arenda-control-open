@@ -1,0 +1,11 @@
+{
+  "name":"arenda-control-open",
+  "private":true,
+  "license":"MIT",
+  "scripts":{
+    "test":"node test.cjs && node portfolio.cjs && node boundaries.cjs && node audit-test.cjs && node properties.cjs",
+    "browser":"playwright test",
+    "mutation":"stryker run"
+  },
+  "devDependencies":{"@playwright/test":"1.66.1","@stryker-mutator/core":"10.3.0","fast-check":"5.0.1"}
+}
