@@ -87,3 +87,43 @@ test('English calculation, lease and safe rendering in both languages',async({pa
   await expect(page.locator('main')).toContainText('Внести оплату')
   await expect(page.locator('main img')).toHaveCount(0)
 })
+
+test('Theme, filters and compact layout',async({page})=>{
+  await page.goto('/index.html?lang=en')
+  await page.locator('#unpaid').click()
+  await expect(page.locator('.units details:visible')).toHaveCount(2)
+  await page.locator('#mode').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark')
+  await page.reload()
+  await expect(page.locator('#mode')).toHaveAttribute('aria-pressed','true')
+  await page.setViewportSize({width:320,height:680})
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})
+test('Local analytics keep credits separate from overdue rent',async({page})=>{
+  await page.goto('/owner.en.html')
+  const result=await page.evaluate(()=>{
+    const units=[120000,60000].map((value,i)=>({place:'Test',tenant:'Example',day:2,start:'2026-01',end:'',mode:'none',initial:0,rules:[{from:'2026-01',rent:100000,rate:0}],records:{'2026-06':{payments:[{id:String(i),date:'2026-06-02',value}]}}}))
+    const el=document.createElement('div')
+    el.innerHTML=insights({units,owner:'Test',version:1,closed:{}},'2026-06','2026-06-10')
+    return el.textContent
+  })
+  expect(result).toContain('80%')
+  expect(result).toContain('Overdue this period · 400 ₽ · 1')
+})
+test('Offline reopening and language switch after first visit',async({page,context,browserName})=>{
+  test.skip(browserName!=='chromium','Offline emulation is verified in Chromium')
+  await page.goto('/index.html?lang=en')
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready})
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  await context.setOffline(true)
+  try{
+    await page.reload()
+    await page.locator('#review').click()
+    await expect(page.locator('dialog article')).toHaveCount(3)
+    await page.locator('#dismiss').click()
+    await page.goto('/owner.en.html')
+    await expect(page.locator('main')).toContainText('Your first property')
+    await page.goto('/calc.html')
+    await expect(page.locator('#summary strong')).toContainText(/6\s055/)
+  }finally{await context.setOffline(false)}
+})

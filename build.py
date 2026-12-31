@@ -25,6 +25,8 @@ for name in ['owner.html','owner.js','portfolio.js','local-store.js','calc.html'
     src = src.replace("+' ,'+", "+'.'+").replace("+','+String", "+'.'+String")
     src = re.sub(r'(src|href)="([\w-]+)\.(js|html)"',r'\1="\2.en.\3"',src)
     src = src.replace('.en.html">EN<','.html">RU<')
+    for shared in ('ui', 'metrics'):
+        src = src.replace(shared+'.en.js', shared+'.js')
     emit(name.replace('.', '.en.'),src)
 
 emit('audit-browser.js',Path('month.cjs').read_text().split('module.exports=')[0])

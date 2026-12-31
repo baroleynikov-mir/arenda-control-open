@@ -27,3 +27,7 @@ npm run browser
 Describe the user impact, tests and any storage changes. Include only synthetic screenshots. A first contribution could add a fixture for an unusual lease or improve a label in both languages.
 
 По-русски можно описать задачу, шаги, ожидаемый и фактический результат. Используйте вымышленные суммы. Для ошибок расчёта добавьте тест с ручным примером.
+
+## Offline changes
+
+Update the explicit asset list and bump the cache version in sw.js when changing the application shell. Keep personal records out of caches. Run the Chromium offline test on localhost. Use an isolated browser profile, test both languages, then verify the hosted site. The charts use Portfolio.summary directly. Demo samples remain isolated from IndexedDB.

@@ -9,6 +9,17 @@ A small landlord receives a payment, but the ledger still shows a debt. Arenda c
 
 <p><img src="desktop.png" alt="June dashboard with 129,000 RUB received out of 147,000" width="72%"> <img src="mobile.png" alt="Russian phone layout with four rental units" width="22%"></p>
 
+## 0.2.0 · Mobile and offline
+
+Open the HTTPS demo, allow the first load to finish, then choose **Install**. Your browser may show an installation prompt or instructions. On iOS use Safari → Share → Add to Home Screen. Reopen offline before relying on the cache. Use **Theme** for dark mode. **PDF** opens the system print dialog. Select Save as PDF where supported. Reports include all units even with a filter enabled.
+
+**My portfolio** shows up to six monthly totals. Tap a bar to change months. Applied payments are capped per lease. Two 1,000 ₽ leases paid 1,200 ₽ and 600 ₽ show 80% collected, 400 ₽ outstanding and 200 ₽ credit. Overdue means a positive balance after the due day in the selected month. Asterisks mark missing inputs. These are amounts allocated to billing periods, not cash flow by transfer date or profit.
+
+**Установка.** Откройте демо по HTTPS, дождитесь загрузки и нажмите «Установить». В Safari выберите «Поделиться» → «На экран Домой». Проверьте запуск без сети. Сохраните JSON перед сменой браузера или очисткой его данных. Через PDF можно распечатать полный отчёт за выбранный период.
+
+**Свой портфель.** Нажмите столбец для выбора месяца. Зачтённые суммы ограничены начислением отдельно по каждому договору. Просрочка считается после срока оплаты за выбранный месяц. Звёздочка означает неполные данные. Это начисления и оплаты по периодам, без расчёта прибыли. Интерьеры демо созданы с помощью ИИ.
+
+
 ## Try it in a minute
 
 1. Select **June**. Four units owe 147,000 ₽ in total. The payments add up to 129,000 ₽. Expand the unit rows to find the remaining 18,000 ₽.

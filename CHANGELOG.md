@@ -1,4 +1,13 @@
 # Changes / Изменения
+## 0.2.0
+
+- Installable browser app with an offline shell after the first successful online load, a shared theme switch and a compact navigation bar.
+- Local portfolio chart for up to six months. Review overdue balances, credited amounts, rent and utilities. Filter out settled leases. No schema migration.
+- A demo filter for unpaid units, fictional interior illustrations, new app mark and printable reports.
+- Added tests for offline reopening, small screens, theme persistence and separate credits. [Mobile test / Проверка с телефона](https://github.com/baroleynikov-mir/arenda-control-open/issues/1).
+
+Обзор и портфель получили фильтры, печать, тёмную тему и установку на домашний экран. В портфеле появились график, просрочка и процент погашения начислений. Копии версии 1 остаются совместимыми.
+
 
 ## 0.1.0
 

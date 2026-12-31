@@ -108,10 +108,11 @@ function render(){
     metric('Начислено',s.charged)+metric('Зачтено',s.paid-s.credit)+metric('Оплаты за период',s.paid)+metric('Переплата',s.credit)+'</div></section>'+
     (s.missing?'<p class="warn">Не хватает данных по договорам: '+s.missing+'. Итог предварительный.</p>':'')+
     (closed?'<p>Сверено '+esc(closed)+'</p>':'')+
+    insights(book,period,today())+
     s.rows.map(x=>{
       const u=x.unit,i=book.units.indexOf(u)
       const late=!future&&today()>x.due&&x.left>0
-      return '<article><small>'+esc(u.place)+'</small><h2>'+esc(u.tenant)+'</h2>'+
+      return '<article class="'+(x.left<=0&&!x.issue?'settled':'attention')+'"><small>'+esc(u.place)+'</small><h2>'+esc(u.tenant)+'</h2>'+
         '<div class="row"><b class="amt">'+(x.left<0?'Переплата '+money(-x.left):x.left===0?'Зачтено полностью':(late?'Срок прошёл · ':'Остаток ')+money(x.left))+'</b><small>До '+x.due+'</small></div>'+
         (x.issue?'<p class="warn">'+x.issue+'</p>':'')+
         '<div class="row">'+(closed?'':(['share','meter'].includes(u.mode)?btn('reading:'+i,u.mode==='meter'?(x.start==null?'Заполнить прошлый месяц':'Показание'):'Счёт поставщика'):'')+btn('pay:'+i,'Внести оплату','primary'))+'</div>'+

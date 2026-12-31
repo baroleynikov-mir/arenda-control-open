@@ -108,10 +108,11 @@ function render(){
     metric('Billed',s.charged)+metric('Applied',s.paid-s.credit)+metric('Payments this period',s.paid)+metric('Credit',s.credit)+'</div></section>'+
     (s.missing?'<p class="warn">Leases missing data: '+s.missing+'. Provisional total.</p>':'')+
     (closed?'<p>Reconciled '+esc(closed)+'</p>':'')+
+    insights(book,period,today())+
     s.rows.map(x=>{
       const u=x.unit,i=book.units.indexOf(u)
       const late=!future&&today()>x.due&&x.left>0
-      return '<article><small>'+esc(u.place)+'</small><h2>'+esc(u.tenant)+'</h2>'+
+      return '<article class="'+(x.left<=0&&!x.issue?'settled':'attention')+'"><small>'+esc(u.place)+'</small><h2>'+esc(u.tenant)+'</h2>'+
         '<div class="row"><b class="amt">'+(x.left<0?'Credit '+money(-x.left):x.left===0?'Paid in full':(late?'Overdue · ':'Balance ')+money(x.left))+'</b><small>Due '+x.due+'</small></div>'+
         (x.issue?'<p class="warn">'+x.issue+'</p>':'')+
         '<div class="row">'+(closed?'':(['share','meter'].includes(u.mode)?btn('reading:'+i,u.mode==='meter'?(x.start==null?'Complete previous month':'Reading'):'Supplier bill'):'')+btn('pay:'+i,'Record payment','primary'))+'</div>'+

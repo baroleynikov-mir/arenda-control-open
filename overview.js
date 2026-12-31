@@ -28,7 +28,11 @@ function draw(){
   root.innerHTML=`
     <div class="intro"><h1>${t('Обзор аренды','Rental overview')}</h1>
       <p>${t('Демо · 4 помещения · вымышленные данные','Demo · 4 units · fictional data')}</p></div>
-    <div class="cards">
+    <div class="summarystrip">
+      <div><small>${t('Начислено','Billed')}</small><b>${rub(s.total)}</b></div>
+      <div><small>${t('Получено','Collected')}</small><b>${rub(s.paid)}</b></div>
+      <div><small>${t('Остаток','Due')}</small><b>${rub(s.total-s.paid)}</b></div>
+    </div><div class="cards">
     <section class="chart">
       <small>${t('Получено','Collected')} · ${months[selected]} 2026</small>
       <strong aria-live="polite">${rub(s.paid)}</strong>
@@ -43,13 +47,13 @@ function draw(){
       <button id="review" class="primary full">${t('Проверить месяц','Check month')} →</button>
       <p>${t('Сверка платежей и показаний','Compare payments and readings')}</p>
     </section></div>
-    <section class="units"><h2>${t('Помещения','Units')} · ${months[selected]}</h2>
-    ${s.units.map((u,j)=>`<details><summary>
-      <span class="unit"><i>${j+1}</i><span>${names[j]}<small>${u.key} · ${t('Аренда','Rent')}</small></span></span>
+    <section class="units"><div class="row"><h2>${t('Помещения','Units')} · ${months[selected]}</h2><button id="unpaid" aria-pressed="false">${t('Не оплачено','Unpaid')} · ${s.units.filter(u=>u.rent>u.paid).length}</button></div>
+    ${s.units.map((u,j)=>`<details class="${u.rent===u.paid?'settled':'attention'}"><summary>
+      <span class="unit"><i class="photo pic${j}" aria-hidden="true"></i><span>${names[j]}<small>${u.key} · ${tenants[j]}</small></span></span>
       <span class="amount">${rub(u.paid)}<small class="${u.paid<u.rent?'due':''}">${u.paid<u.rent?t('Осталось ','Due ')+rub(u.rent-u.paid):t('Оплачено','Paid in full')}</small></span>
       </summary><p>${tenants[j]} · ${t('Начислено','Billed')} ${rub(u.rent)} · ${t('Платёж','Payment')} TX-${selected+1}-${j+1} · ${rub(u.paid)}</p></details>`).join('')}</section>
     <footer><span>${t('Демо не читает ваш портфель','Demo does not read your portfolio')}</span>
-    <div class="actions"><a href="${repo}">GitHub</a><a href="${repo}/issues/new?title=Demo+feedback&body=Fictional+examples+only.+No+personal+data.%0A1.+Task%3A%0A2.+Result%3A%0A3.+Suggestion%3A">${t('Оставить отзыв','Give feedback')}</a></div></footer>`
+    <div class="actions"><a href="${repo}">GitHub</a><a href="${repo}/issues/1">${t('Оставить отзыв','Give feedback')}</a></div></footer>`
 }
 function check(clean=false){
   const {units,period}=samples[selected]
@@ -77,7 +81,13 @@ function check(clean=false){
 }
 root.onclick=e=>{
   const btn=e.target.closest('button')
-  if(!btn)return
+  if(!btn||btn.closest('dialog'))return
+  if(btn.id==='unpaid'){
+    const active=btn.getAttribute('aria-pressed')!=='true'
+    btn.setAttribute('aria-pressed',String(active))
+    root.querySelectorAll('.settled').forEach(el=>el.hidden=active)
+    return
+  }
   if(btn.id==='review')return check()
   selected=Number(btn.dataset.index);draw()
   root.querySelector('[aria-pressed=true]').focus({preventScroll:true})
